@@ -1,0 +1,114 @@
+<div class="backdrop" (click)="cancelled.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <button class="close-btn" (click)="cancelled.emit()" aria-label="Cerrar">✕</button>
+
+    <!-- ── IDLE: describe ─────────────────────────────── -->
+    @if (step() === 'idle') {
+      <div class="step">
+        <div class="icon-wrap">✦</div>
+        <h2>{{ 'wizard.title' | translate }}</h2>
+        <p class="sub">{{ 'wizard.subtitle' | translate }}</p>
+
+        <textarea
+          [(ngModel)]="description"
+          [placeholder]="'wizard.placeholder' | translate"
+          rows="4"
+          autofocus
+        ></textarea>
+
+        <p class="hint">{{ 'wizard.hint' | translate }}</p>
+
+        @if (error()) {
+          <p class="err">{{ error()! | translate }}</p>
+        }
+
+        <button
+          class="btn-primary"
+          [disabled]="description.trim().length < 10"
+          (click)="generate()"
+        >
+          {{ 'wizard.generate' | translate }} →
+        </button>
+
+        <button class="btn-link" (click)="openManual.emit()">
+          {{ 'wizard.manual_link' | translate }}
+        </button>
+      </div>
+    }
+
+    <!-- ── LOADING ─────────────────────────────────────── -->
+    @if (step() === 'loading' || step() === 'creating') {
+      <div class="step step-loading">
+        <div class="dots">
+          <span></span><span></span><span></span>
+        </div>
+        <p class="loading-msg">
+          {{ (step() === 'creating' ? 'wizard.creating' : 'wizard.generating') | translate }}
+        </p>
+      </div>
+    }
+
+    <!-- ── REVIEW: schema + suggestions ───────────────── -->
+    @if (step() === 'review') {
+      <div class="step">
+        <div class="review-top">
+          <span class="check">✓</span>
+          <h2>
+            <strong>{{ schema()?.schema_definition?.length }}</strong>
+            {{ 'wizard.fields_generated' | translate }}
+          </h2>
+        </div>
+
+        <label class="name-label">
+          {{ 'wizard.entity_name' | translate }}
+          <input type="text" [(ngModel)]="entityName" />
+        </label>
+
+        <div class="section">
+          <h4>{{ 'wizard.fields_section' | translate }}</h4>
+          <div class="chips">
+            @for (f of schema()?.schema_definition; track f.name) {
+              <div class="chip">
+                <span class="chip-type">{{ typeIcon(f.type) }}</span>
+                <span class="chip-name">{{ f.name }}</span>
+                @if (f.required) { <span class="chip-req">*</span> }
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (schema()?.suggestions?.length) {
+          <div class="section">
+            <h4>{{ 'wizard.suggestions_title' | translate }}</h4>
+            <div class="suggestion-cards">
+              @for (s of schema()!.suggestions; track s.name) {
+                <label class="suggestion-card" [class.on]="isSelected(s.name)">
+                  <input
+                    type="checkbox"
+                    [checked]="isSelected(s.name)"
+                    (change)="toggle(s.name)"
+                  />
+                  <div class="suggestion-body">
+                    <span class="s-label">{{ s.label }}</span>
+                    <span class="s-reason">{{ s.reason }}</span>
+                  </div>
+                </label>
+              }
+            </div>
+          </div>
+        }
+
+        @if (error()) {
+          <p class="err">{{ error()! | translate }}</p>
+        }
+
+        <div class="review-actions">
+          <button class="btn-ghost" (click)="back()">← {{ 'wizard.back' | translate }}</button>
+          <button class="btn-primary" (click)="create()">{{ 'wizard.create' | translate }} →</button>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

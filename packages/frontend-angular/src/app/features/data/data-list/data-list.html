@@ -1,0 +1,37 @@
+<div class="page">
+  <div class="page-header">
+    @if (entity()) {
+      <div class="title-group">
+        <h2>{{ entity()!.display_name }}</h2>
+        <span class="subtitle">{{ 'data.records' | translate }}</span>
+      </div>
+    } @else {
+      <h2>{{ 'data.records' | translate }}</h2>
+    }
+    <div class="header-actions">
+      @if (canWrite()) {
+        <a [routerLink]="['/dashboard/entities', entitySlug, 'data', 'new']" class="btn-primary">{{ 'data.new_record' | translate }}</a>
+      }
+      <button class="btn-ghost" (click)="exportCsv()">{{ 'data.export_csv' | translate }}</button>
+      <a routerLink="/dashboard/entities" class="btn-ghost">{{ 'data.entities_back' | translate }}</a>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="state-msg error">{{ error() }}</p>
+  } @else {
+    <app-dynamic-table
+      [schema]="entity()?.schema_definition ?? []"
+      [records]="records()"
+      [loading]="loading()"
+      [page]="page()"
+      [lastPage]="lastPage()"
+      [emptyCtaLabel]="'data.new_record' | translate"
+      [emptyCtaLink]="'/dashboard/entities/' + entitySlug + '/data/new'"
+      [canWrite]="canWrite()"
+      (editRecord)="onEdit($event)"
+      (deleteRecord)="onDelete($event)"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+</div>

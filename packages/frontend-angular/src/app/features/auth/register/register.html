@@ -1,0 +1,59 @@
+<div class="register-wrap">
+  <form class="register-card" (ngSubmit)="submit()">
+    <h1>MorphoSkene</h1>
+    <p class="subtitle">{{ 'auth.subtitle' | translate }}</p>
+
+    @if (fieldError('general')) {
+      <p class="error">{{ fieldError('general') }}</p>
+    }
+    @if (fieldError('invite_token')) {
+      <p class="error">{{ fieldError('invite_token') }}</p>
+    }
+    @if (inviteInvalid()) {
+      <p class="error">{{ 'auth.invite_invalid' | translate }}</p>
+    }
+    @if (inviteMode()) {
+      <p class="invite-banner">{{ 'auth.invite_banner' | translate }}</p>
+    }
+
+    <label>
+      {{ 'auth.name' | translate }}
+      <input type="text" name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" required autocomplete="name" />
+      @if (fieldError('name')) {
+        <span class="field-error">{{ fieldError('name') }}</span>
+      }
+    </label>
+
+    <label>
+      {{ 'auth.email' | translate }}
+      <input type="email" name="email" [ngModel]="email()" (ngModelChange)="email.set($event)" required autocomplete="email" [readonly]="inviteMode()" />
+      @if (fieldError('email')) {
+        <span class="field-error">{{ fieldError('email') }}</span>
+      }
+    </label>
+
+    <label>
+      {{ 'auth.password' | translate }}
+      <input type="password" name="password" [ngModel]="password()" (ngModelChange)="password.set($event)" required autocomplete="new-password" />
+      @if (fieldError('password')) {
+        <span class="field-error">{{ fieldError('password') }}</span>
+      }
+    </label>
+
+    <label>
+      {{ 'auth.confirm_password' | translate }}
+      <input type="password" name="password_confirmation" [ngModel]="passwordConfirmation()" (ngModelChange)="passwordConfirmation.set($event)" required autocomplete="new-password" />
+      @if (fieldError('password_confirmation')) {
+        <span class="field-error">{{ fieldError('password_confirmation') }}</span>
+      }
+    </label>
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? ('auth.creating_account' | translate) : ('auth.create_account' | translate) }}
+    </button>
+
+    <p class="login-link">
+      {{ 'auth.already_account' | translate }} <a routerLink="/login">{{ 'auth.sign_in' | translate }}</a>
+    </p>
+  </form>
+</div>

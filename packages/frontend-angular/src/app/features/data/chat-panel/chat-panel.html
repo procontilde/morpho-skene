@@ -1,0 +1,104 @@
+<section class="chat">
+  <div class="chat-head">
+    <h3 class="chat-title">{{ 'chat.title' | translate }}</h3>
+    @if (thread()?.is_active) {
+      <span class="chat-status open">{{ 'chat.open' | translate }}</span>
+    } @else if (thread()) {
+      <span class="chat-status closed">{{ 'chat.closed' | translate }}</span>
+    }
+    @if (isAdmin() && thread()) {
+      <div class="chat-actions">
+        <button type="button" class="btn-ghost" (click)="toggleManage()">
+          {{ 'chat.manage_people' | translate }}
+        </button>
+        @if (thread()!.is_active) {
+          <button type="button" class="btn-ghost" (click)="deactivate()">
+            {{ 'chat.close' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="chat-state">{{ 'common.loading' | translate }}</p>
+  } @else if (notActivated()) {
+    <div class="chat-state">
+      <p>{{ 'chat.not_activated' | translate }}</p>
+      @if (isAdmin()) {
+        <button type="button" class="btn-attach" (click)="activate()">
+          {{ 'chat.activate' | translate }}
+        </button>
+      }
+    </div>
+  } @else {
+    @if (managing() && isAdmin()) {
+      <div class="chat-people">
+        <h4 class="chat-people-title">{{ 'chat.participants' | translate }}</h4>
+        @for (p of participants(); track p.id) {
+          <div class="people-row">
+            <span>{{ p.user?.name ?? p.user_id }}</span>
+            @if (p.user_id !== myId()) {
+              <button type="button" class="pivot-detach" (click)="remove(p.user_id)">×</button>
+            }
+          </div>
+        }
+        <h4 class="chat-people-title">{{ 'chat.add_people' | translate }}</h4>
+        @for (c of candidates(); track c.id) {
+          <div class="people-row">
+            <span>{{ c.name }} <small>{{ c.email }}</small></span>
+            <button type="button" class="btn-attach" (click)="add(c.id)">+</button>
+          </div>
+        } @empty {
+          <p class="chat-empty">{{ 'chat.no_candidates' | translate }}</p>
+        }
+      </div>
+    }
+
+    <div class="chat-log">
+      @for (m of messages(); track m.id) {
+        <div class="msg" [class.mine]="m.user_id === myId()">
+          <div class="msg-meta">
+            <span class="msg-author">{{ m.author_name ?? m.user_id }}</span>
+            <span class="msg-time">{{ m.created_at | date: 'short' }}</span>
+          </div>
+          <p class="msg-body">{{ m.body }}</p>
+        </div>
+      } @empty {
+        <p class="chat-empty">{{ 'chat.empty' | translate }}</p>
+      }
+    </div>
+
+    @if (thread()?.is_active) {
+      <form class="chat-compose" (ngSubmit)="send()">
+        <div class="chat-field">
+          @if (mentionOpen() && mentionMatches().length) {
+            <ul class="mention-list">
+              @for (name of mentionMatches(); track name; let first = $first) {
+                <li>
+                  <button type="button" class="mention-item" [class.active]="first" (click)="pickMention(name)">
+                    {{ '@' + name }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <input
+            type="text"
+            class="chat-input"
+            [ngModel]="draft()"
+            (ngModelChange)="onDraftChange($event)"
+            (keydown.enter)="onEnter($event)"
+            (keydown.escape)="mentionOpen.set(false)"
+            name="draft"
+            [placeholder]="'chat.placeholder' | translate"
+            autocomplete="off"
+          />
+        </div>
+        <button type="submit" class="btn-attach" [disabled]="!draft().trim()">
+          {{ 'chat.send' | translate }}
+        </button>
+      </form>
+    }
+  }
+</section>

@@ -1,0 +1,215 @@
+<div class="wizard-wrap">
+  <div class="wizard">
+
+    <!-- ── Sector input ────────────────────────────────────── -->
+    @if (step() === 'sector-input') {
+      <div class="step">
+        <div class="step-icon">✦</div>
+        <h2>¿A qué se dedica tu negocio?</h2>
+        <p class="subtitle">Escribe tu sector y crearemos todo automáticamente.</p>
+
+        <input
+          type="text"
+          class="sector-input"
+          placeholder="Ej: Tienda de ropa, Fisioterapia, Asesoría jurídica…"
+          [ngModel]="sectorInput()"
+          (ngModelChange)="sectorInput.set($event)"
+          (keyup.enter)="loadSuggestions()"
+          autocomplete="off"
+        />
+
+        <div class="examples-label">O elige un ejemplo:</div>
+        <div class="examples-row">
+          @for (example of sectorExamples; track example) {
+            <button class="example-chip" (click)="pickExample(example)">{{ example }}</button>
+          }
+        </div>
+
+        @if (error()) {
+          <p class="err">{{ error() }}</p>
+        }
+
+        <div class="step-actions">
+          <button class="skip-link" (click)="skip()">Omitir por ahora →</button>
+          <button
+            class="btn-primary"
+            (click)="loadSuggestions()"
+            [disabled]="loading() || !sectorInput().trim()"
+          >
+            {{ loading() ? 'Buscando…' : 'Ver sugerencias →' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- ── Entity picker ───────────────────────────────────── -->
+    @if (step() === 'entity-picker') {
+      <div class="step">
+        <div class="step-icon">📋</div>
+        <h2>¿Qué quieres gestionar?</h2>
+        <p class="subtitle">Elige las secciones para tu negocio de <strong>{{ sectorInput() }}</strong>.</p>
+
+        <div class="entity-cards">
+          @for (entity of suggestions(); track entity.slug) {
+            <button
+              class="entity-card"
+              [class.selected]="isSelected(entity.slug)"
+              (click)="toggleEntity(entity.slug)"
+            >
+              <div class="entity-card-check">@if (isSelected(entity.slug)) { ✓ }</div>
+              <div class="entity-card-body">
+                <strong>{{ entity.display_name }}</strong>
+                <span>{{ entity.description }}</span>
+                <div class="entity-field-count">{{ entity.suggested_fields.length }} campos sugeridos</div>
+              </div>
+            </button>
+          }
+        </div>
+
+        <div class="step-actions">
+          <button class="btn-ghost" (click)="backToSectorInput()">← Cambiar sector</button>
+          <button class="btn-primary" (click)="goToFieldPicker()" [disabled]="selectedCount() === 0">
+            Continuar con {{ selectedCount() }} {{ selectedCount() === 1 ? 'sección' : 'secciones' }} →
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- ── Field picker ────────────────────────────────────── -->
+    @if (step() === 'field-picker') {
+      <div class="step field-picker-step">
+        <div class="step-icon">✏️</div>
+        <h2>¿Qué datos quieres guardar?</h2>
+        <p class="subtitle">Elige los campos para cada sección. Puedes añadir los tuyos.</p>
+
+        @for (entity of selectedEntities(); track entity.slug) {
+          <div class="entity-section">
+            <div class="entity-section-title">{{ entity.display_name }}</div>
+
+            <div class="field-list">
+              @for (field of allFieldsForEntity(entity.slug); track field.name) {
+                <button
+                  class="field-row"
+                  [class.checked]="isFieldSelected(entity.slug, field.name)"
+                  (click)="toggleField(entity.slug, field.name)"
+                >
+                  <div class="field-check">@if (isFieldSelected(entity.slug, field.name)) { ✓ }</div>
+                  <span class="field-label">{{ field.label }}</span>
+                  @if (field.required) { <span class="field-badge required">requerido</span> }
+                </button>
+              }
+            </div>
+
+            <div class="custom-field-row">
+              <input
+                type="text"
+                class="custom-field-input"
+                placeholder="+ Añadir otro campo…"
+                [ngModel]="getCustomFieldInput(entity.slug)"
+                (ngModelChange)="setCustomFieldInput(entity.slug, $event)"
+                (keyup.enter)="addCustomField(entity.slug)"
+                autocomplete="off"
+              />
+              <button
+                class="btn-add"
+                (click)="addCustomField(entity.slug)"
+                [disabled]="!getCustomFieldInput(entity.slug).trim()"
+              >Añadir</button>
+            </div>
+          </div>
+        }
+
+        <div class="step-actions">
+          <button class="btn-ghost" (click)="backToEntityPicker()">← Cambiar secciones</button>
+          <button class="skip-link advanced-link" (click)="goAdvanced()">Modo avanzado →</button>
+          <button class="btn-primary" (click)="finishFieldPicker()">Continuar →</button>
+        </div>
+      </div>
+    }
+
+    <!-- ── Relationship questions ──────────────────────────── -->
+    @if (step() === 'relationship-questions') {
+      <div class="step field-picker-step">
+        <div class="step-icon">🔗</div>
+        <h2>Unas preguntas rápidas</h2>
+        <p class="subtitle">Nos ayudan a conectar tus secciones correctamente.</p>
+
+        @for (entity of entitiesWithQuestions(); track entity.slug) {
+          <div class="entity-section">
+            <div class="entity-section-title">{{ entity.display_name }}</div>
+
+            @for (q of entity.relationship_questions; track q.id) {
+              <div class="question-row">
+                <p class="question-text">{{ q.question }}</p>
+                <div class="answer-buttons">
+                  <button
+                    class="answer-btn"
+                    [class.answer-yes]="getRelationshipAnswer(entity.slug, q.id) === true"
+                    (click)="setRelationshipAnswer(entity.slug, q.id, true)"
+                  >Sí</button>
+                  <button
+                    class="answer-btn"
+                    [class.answer-no]="getRelationshipAnswer(entity.slug, q.id) === false"
+                    (click)="setRelationshipAnswer(entity.slug, q.id, false)"
+                  >No</button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="step-actions">
+          <button class="btn-ghost" (click)="backFromRelationshipQuestions()">← Volver</button>
+          <button class="btn-primary" (click)="goToSummary()">Ver resumen →</button>
+        </div>
+      </div>
+    }
+
+    <!-- ── Summary ─────────────────────────────────────────── -->
+    @if (step() === 'summary') {
+      <div class="step field-picker-step">
+        <div class="step-icon">📝</div>
+        <h2>Así quedará tu espacio de trabajo</h2>
+        <p class="subtitle">Revisa todo antes de crear. Puedes cambiar cualquier cosa más adelante.</p>
+
+        <div class="summary-list">
+          @for (entity of selectedEntities(); track entity.slug) {
+            <div class="summary-entity">
+              <div class="summary-entity-name">{{ entity.display_name }}</div>
+              <ul class="summary-fields">
+                @for (label of selectedFieldLabels(entity.slug); track label) {
+                  <li>{{ label }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        @if (createError()) {
+          <p class="err">{{ createError() }}</p>
+        }
+
+        <div class="step-actions">
+          <button class="btn-ghost" (click)="backFromSummary()">← Volver</button>
+          <button class="btn-primary" (click)="createAll()" [disabled]="creating()">
+            {{ creating() ? 'Creando…' : 'Crear mi gestión →' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- ── Done ────────────────────────────────────────────── -->
+    @if (step() === 'done') {
+      <div class="step">
+        <div class="step-icon">🎉</div>
+        <h2>¡Tu gestión está lista!</h2>
+        <p class="subtitle">Hemos creado todas tus secciones. Ya puedes empezar a registrar datos.</p>
+
+        <button class="btn-primary btn-done" (click)="goToEntities()">
+          Ver mis secciones →
+        </button>
+      </div>
+    }
+
+  </div>
+</div>

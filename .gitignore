@@ -1,0 +1,54 @@
+# ─── Planning & Docs (internal, not for VCS) ────────────────────────────────
+.planning/
+docs/
+
+# ─── macOS ───────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── IDEs ────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+.cursor/
+.nova/
+.zed/
+*.code-workspace
+
+# ─── Laravel (packages/api-laravel) ─────────────────────────────────────────
+packages/api-laravel/.env
+packages/api-laravel/.env.backup
+packages/api-laravel/.env.production
+packages/api-laravel/vendor/
+packages/api-laravel/node_modules/
+packages/api-laravel/public/build/
+packages/api-laravel/public/hot
+packages/api-laravel/public/storage
+packages/api-laravel/storage/*.key
+packages/api-laravel/storage/pail/
+packages/api-laravel/bootstrap/cache/*.php
+packages/api-laravel/.phpunit.result.cache
+packages/api-laravel/.phpunit.cache/
+packages/api-laravel/auth.json
+packages/api-laravel/_ide_helper.php
+packages/api-laravel/.phpactor.json
+
+# ─── Angular (packages/frontend-angular) ────────────────────────────────────
+packages/frontend-angular/node_modules/
+packages/frontend-angular/dist/*
+!packages/frontend-angular/dist/browser/
+packages/frontend-angular/dist/browser/*
+!packages/frontend-angular/dist/browser/.gitkeep
+packages/frontend-angular/.angular/
+packages/frontend-angular/.env
+
+# ─── Docker / MySQL data ─────────────────────────────────────────────────────
+docker/mysql/data/
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
+*.log
+
+# ─── Claude Design export (borrar antes de entrega final) ──────────────────
+.CDesign/
+
+# ─── Angular learning notes (local only) ──────────────────────────────────
+.angular-learning/

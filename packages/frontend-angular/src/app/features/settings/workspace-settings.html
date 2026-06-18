@@ -1,0 +1,163 @@
+<div class="page">
+  <div class="page-header">
+    <h2>{{ 'settings.title' | translate }}</h2>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="settings-form">
+
+    <!-- Plan (read-only) -->
+    <section class="settings-section">
+      <h3>{{ 'settings.plan_section' | translate }}</h3>
+      <div class="plan-badge" [attr.data-plan]="plan()">
+        {{ planLabel(plan()) }}
+      </div>
+      <p class="hint">{{ 'settings.plan_hint' | translate }}</p>
+    </section>
+
+    <!-- White label -->
+    <section class="settings-section">
+      <h3>{{ 'settings.appearance_section' | translate }}</h3>
+
+      <!-- Primary colour -->
+      <div class="field">
+        <label for="primary_color">{{ 'settings.primary_color' | translate }}</label>
+        <p class="hint-inline">{{ 'settings.primary_color_hint' | translate }}</p>
+        <div class="color-row">
+          <input type="color" id="primary_color" formControlName="primary_color" />
+          <span class="color-chip" [style.background]="form.get('primary_color')!.value"></span>
+        </div>
+      </div>
+
+      <!-- Accent colour: friendly named, pre-calculated tones -->
+      @if (swatches().length) {
+        <div class="field">
+          <label>{{ 'settings.secondary_color' | translate }}</label>
+          <p class="hint-inline">{{ 'settings.secondary_color_hint' | translate }}</p>
+          <div class="scheme-grid">
+            @for (swatch of swatches(); track swatch.hex) {
+              <button
+                type="button"
+                class="scheme-card"
+                [class.scheme-card--selected]="form.get('secondary_color')!.value === swatch.hex"
+                (click)="selectSwatch(swatch.hex)"
+              >
+                <span class="scheme-card__preview" [style.background]="swatch.hex">
+                  @if (form.get('secondary_color')!.value === swatch.hex) {
+                    <span class="scheme-card__check" aria-hidden="true">✓</span>
+                  }
+                </span>
+                <span class="scheme-card__name">{{ swatch.labelKey | translate }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Logo upload -->
+      <div class="field">
+        <label>{{ 'settings.logo_label' | translate }}</label>
+        <p class="hint-inline">{{ 'settings.logo_hint' | translate }}</p>
+        <div class="logo-row">
+          <div class="logo-preview" [class.logo-preview--empty]="!logoUrl">
+            @if (logoUrl) {
+              <img [src]="logoUrl" alt="logo" />
+            } @else {
+              <span class="logo-preview__placeholder">🖼️</span>
+            }
+          </div>
+          <div class="logo-actions">
+            <label class="btn-upload">
+              {{ (logoUrl ? 'settings.logo_change' : 'settings.logo_upload') | translate }}
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                     (change)="onLogoSelected($event)" hidden />
+            </label>
+            @if (logoUrl) {
+              <button type="button" class="btn-text-danger" (click)="removeLogo()">
+                {{ 'settings.logo_remove' | translate }}
+              </button>
+            }
+          </div>
+        </div>
+        @if (logoError()) {
+          <span class="field-error">{{ logoError()! | translate }}</span>
+        }
+      </div>
+
+      <!-- Typeface picker -->
+      <div class="field">
+        <label>{{ 'settings.font_label' | translate }}</label>
+        <p class="hint-inline">{{ 'settings.font_hint' | translate }}</p>
+        <div class="font-grid">
+          @for (font of fonts; track font.stack) {
+            <button
+              type="button"
+              class="font-card"
+              [class.font-card--selected]="form.get('font_family')!.value === font.stack"
+              [style.font-family]="font.stack"
+              (click)="selectFont(font.stack)"
+            >
+              <span class="font-card__name">{{ font.name }}</span>
+              <span class="font-card__sample">Aa Bb Cc 123</span>
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Record key (only when the client is authorised for syllabic keys) -->
+    @if (form.get('silabic_key_authorized')!.value) {
+      <section class="settings-section">
+        <h3>{{ 'settings.key_section' | translate }}</h3>
+        <p class="hint">{{ 'settings.key_mode_hint' | translate }}</p>
+        <div class="key-mode-group">
+          <label class="key-mode-option" [class.key-mode-option--selected]="form.get('key_mode')!.value === 'numeric'">
+            <input type="radio" formControlName="key_mode" value="numeric" />
+            <span>{{ 'settings.key_mode_numeric' | translate }}</span>
+          </label>
+          <label class="key-mode-option" [class.key-mode-option--selected]="form.get('key_mode')!.value === 'silabic'">
+            <input type="radio" formControlName="key_mode" value="silabic" />
+            <span>{{ 'settings.key_mode_silabic' | translate }}</span>
+          </label>
+        </div>
+      </section>
+    }
+
+    <!-- Integrations + developer options (advanced) -->
+    <section class="settings-section">
+      <h3>{{ 'settings.webhook_section' | translate }}</h3>
+      @if (!showAdvanced()) {
+        <button type="button" class="btn-disclosure" (click)="showAdvanced.set(true)">
+          {{ 'settings.webhook_advanced_toggle' | translate }}
+        </button>
+      } @else {
+        <p class="hint">{{ 'settings.webhook_hint' | translate }}</p>
+        <div class="field">
+          <label for="webhook_url">{{ 'settings.webhook_url' | translate }}</label>
+          <input type="url" id="webhook_url" formControlName="webhook_url"
+                 placeholder="https://your-server.com/webhook" />
+        </div>
+
+        <label class="dev-toggle">
+          <input type="checkbox" formControlName="silabic_key_authorized" />
+          <span class="dev-toggle__text">
+            <strong>{{ 'settings.silabic_authorize' | translate }}</strong>
+            <small>{{ 'settings.silabic_authorize_hint' | translate }}</small>
+          </span>
+        </label>
+      }
+    </section>
+
+    <div class="form-actions">
+      @if (success()) {
+        <span class="success-msg">{{ 'settings.saved' | translate }}</span>
+      }
+      @if (error()) {
+        <span class="error-msg">{{ error() }}</span>
+      }
+      <button type="submit" class="btn-primary" [disabled]="saving() || form.invalid">
+        {{ saving() ? ('common.saving' | translate) : ('common.save' | translate) }}
+      </button>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,86 @@
+<div class="page">
+  <div class="page-header">
+    <h2>{{ 'admin.title' | translate }}</h2>
+  </div>
+
+  @if (loading()) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'admin.col_workspace' | translate }}</th>
+          <th>{{ 'admin.col_status' | translate }}</th>
+          <th>{{ 'admin.col_users' | translate }}</th>
+          <th>{{ 'admin.col_entities' | translate }}</th>
+          <th>{{ 'admin.col_created' | translate }}</th>
+          <th>{{ 'admin.col_actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of [1,2,3]; track i) {
+          <tr>
+            <td><span class="skeleton" style="width:9rem;height:.875rem;"></span></td>
+            <td><span class="skeleton" style="width:4rem;height:1.2rem;border-radius:12px;"></span></td>
+            <td><span class="skeleton" style="width:2rem;height:.875rem;"></span></td>
+            <td><span class="skeleton" style="width:2rem;height:.875rem;"></span></td>
+            <td><span class="skeleton" style="width:6rem;height:.875rem;"></span></td>
+            <td><span class="skeleton" style="width:5rem;height:1.5rem;border-radius:4px;"></span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (error()) {
+    <p class="state-msg error">{{ error() }}</p>
+  } @else if (workspaces().length === 0) {
+    <p class="state-msg">{{ 'admin.no_workspaces' | translate }}</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ 'admin.col_workspace' | translate }}</th>
+            <th>{{ 'admin.col_status' | translate }}</th>
+            <th>{{ 'admin.col_users' | translate }}</th>
+            <th>{{ 'admin.col_entities' | translate }}</th>
+            <th>{{ 'admin.col_created' | translate }}</th>
+            <th>{{ 'admin.col_actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (workspace of workspaces(); track workspace.id) {
+            <tr [class.row-disabled]="workspace.deleted_at">
+              <td class="cell-workspace">
+                <span class="workspace-name">{{ workspace.name }}</span>
+                <code class="workspace-slug">{{ workspace.slug }}</code>
+              </td>
+              <td>
+                <span class="badge" [class.badge-active]="!workspace.deleted_at" [class.badge-disabled]="workspace.deleted_at">
+                  {{ workspace.deleted_at ? ('admin.disabled' | translate) : ('admin.active' | translate) }}
+                </span>
+              </td>
+              <td>{{ workspace.users_count }}</td>
+              <td>{{ workspace.virtual_entities_count }}</td>
+              <td>{{ workspace.created_at | date:'mediumDate' }}</td>
+              <td class="cell-actions">
+                @if (!workspace.deleted_at) {
+                  <button
+                    class="btn-sm danger"
+                    [disabled]="busy() === workspace.id"
+                    (click)="disable(workspace)">
+                    {{ busy() === workspace.id ? '…' : ('admin.disable' | translate) }}
+                  </button>
+                } @else {
+                  <button
+                    class="btn-sm success"
+                    [disabled]="busy() === workspace.id"
+                    (click)="enable(workspace)">
+                    {{ busy() === workspace.id ? '…' : ('admin.enable' | translate) }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

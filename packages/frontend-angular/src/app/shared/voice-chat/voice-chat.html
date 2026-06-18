@@ -1,0 +1,143 @@
+<!-- Floating action button -->
+<button
+  class="fab"
+  (click)="toggle()"
+  [class.fab--active]="isOpen()"
+  [class.fab--listening]="isListening()"
+  [attr.aria-label]="(isOpen() ? 'voice.close' : 'voice.open') | translate"
+  [attr.aria-expanded]="isOpen()"
+>
+  @if (isOpen()) {
+    <!-- X icon -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  } @else {
+    <!-- Mic icon -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="2" width="6" height="12" rx="3"/>
+      <path d="M5 10a7 7 0 0 0 14 0"/>
+      <line x1="12" y1="17" x2="12" y2="22"/>
+      <line x1="8"  y1="22" x2="16" y2="22"/>
+    </svg>
+  }
+</button>
+
+<!-- Chat panel -->
+@if (isOpen()) {
+  <div class="panel" role="dialog" aria-modal="true" [attr.aria-label]="'voice.title' | translate">
+
+    <!-- Header -->
+    <header class="panel__header">
+      <span class="panel__title">{{ 'voice.title' | translate }}</span>
+      <div class="panel__actions">
+        @if (messages().length) {
+          <button class="btn-icon" (click)="clearHistory()" [title]="'voice.clear' | translate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+            </svg>
+          </button>
+        }
+        @if (isSpeaking()) {
+          <button class="btn-icon" (click)="stopSpeaking()" [title]="'voice.stop_speaking' | translate">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2"/>
+            </svg>
+          </button>
+        }
+      </div>
+    </header>
+
+    <!-- Messages -->
+    <div class="panel__messages">
+      @if (!messages().length) {
+        <div class="empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <p>{{ 'voice.empty_hint' | translate }}</p>
+        </div>
+      }
+
+      @for (msg of messages(); track $index) {
+        <div class="message" [class.message--user]="msg.role === 'user'" [class.message--assistant]="msg.role === 'assistant'">
+          <div class="message__bubble">{{ msg.content }}</div>
+        </div>
+      }
+
+      @if (isLoading()) {
+        <div class="message message--assistant">
+          <div class="message__bubble message__bubble--loading">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+      }
+
+      <div #bottom></div>
+    </div>
+
+    <!-- Status bar -->
+    @if (statusKey()) {
+      <div class="panel__status">
+        <span class="status-dot" [class.status-dot--pulse]="isListening()"></span>
+        {{ statusKey()! | translate }}
+      </div>
+    }
+
+    <!-- Input area -->
+    <div class="panel__input">
+      @if (!isSupported) {
+        <p class="no-voice">{{ 'voice.not_supported' | translate }}</p>
+      }
+      <div class="input-row">
+        @if (isSupported) {
+          <button
+            class="btn-mic"
+            (click)="startVoice()"
+            [class.btn-mic--active]="isListening()"
+            [attr.aria-label]="(isListening() ? 'voice.stop_listening' : 'voice.start_listening') | translate"
+            [disabled]="isLoading()"
+          >
+            @if (isListening()) {
+              <!-- Stop square -->
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+              </svg>
+            } @else {
+              <!-- Mic -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0"/>
+                <line x1="12" y1="17" x2="12" y2="22"/>
+                <line x1="8"  y1="22" x2="16" y2="22"/>
+              </svg>
+            }
+          </button>
+        }
+        <textarea
+          class="input-text"
+          rows="1"
+          [placeholder]="'voice.placeholder' | translate"
+          [value]="inputText()"
+          (input)="inputText.set($any($event.target).value)"
+          (keydown)="onKeydown($event)"
+          [disabled]="isLoading() || isListening()"
+        ></textarea>
+        <button
+          class="btn-send"
+          (click)="send()"
+          [disabled]="!inputText().trim() || isLoading() || isListening()"
+          [attr.aria-label]="'voice.send' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22,2 15,22 11,13 2,9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+}

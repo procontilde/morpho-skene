@@ -1,0 +1,157 @@
+<div class="wizard-wrap">
+  <div class="wizard">
+
+    <!-- ── Choose workspace type ──────────────────────────────── -->
+    @if (step() === 'choose-template') {
+      <div class="step">
+        <div class="step-icon">✦</div>
+        <h2>{{ 'onboarding.choose_title' | translate }}</h2>
+        <p class="subtitle">{{ 'onboarding.choose_subtitle' | translate }}</p>
+
+        <div class="template-grid">
+          @for (t of templates; track t.id) {
+            <button class="template-card" (click)="pickTemplate(t)">
+              <span class="template-icon">{{ t.icon }}</span>
+              <strong>{{ t.name }}</strong>
+              <span>{{ t.description }}</span>
+            </button>
+          }
+        </div>
+
+        <button class="skip-link" (click)="goCustom()">{{ 'onboarding.manual_link' | translate }}</button>
+      </div>
+    }
+
+    <!-- ── Template preview ────────────────────────────────── -->
+    @if (step() === 'template-preview') {
+      <div class="step">
+        <div class="step-icon">{{ selectedTemplate()!.icon }}</div>
+        <h2>{{ selectedTemplate()!.name }}</h2>
+        <p class="subtitle">{{ 'onboarding.preview_subtitle' | translate }}</p>
+
+        <div class="entities-preview">
+          @for (entity of selectedTemplate()!.entities; track entity.slug) {
+            <div class="entity-preview-card">
+              <div class="entity-preview-name">{{ entity.display_name }}</div>
+              <ul class="field-list">
+                @for (f of entity.schema_definition; track f.name) {
+                  <li>
+                    <code class="fname">{{ f.name }}</code>
+                    <span class="type-badge">{{ f.type }}</span>
+                    @if (f.required) { <span class="req-badge">{{ 'onboarding.required_badge' | translate }}</span> }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        @if (templateError()) {
+          <p class="err">{{ templateError() }}</p>
+        }
+
+        <div class="step-actions">
+          <button class="btn-ghost" (click)="backToChoose()">{{ 'onboarding.back_change' | translate }}</button>
+          <button class="btn-primary" (click)="applyTemplate()" [disabled]="creatingTemplate()">
+            {{ creatingTemplate() ? ('onboarding.configuring' | translate) : ('onboarding.configure' | translate) }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- ── Welcome manual/AI ─────────────────────────────── -->
+    @if (step() === 'welcome') {
+      <div class="step">
+        <div class="step-icon">✦</div>
+        <h2>{{ 'onboarding.custom_title' | translate }}</h2>
+        <p class="subtitle">{{ 'onboarding.custom_subtitle' | translate }}</p>
+
+        <div class="choice-grid">
+          <button class="choice-card" (click)="startAI()">
+            <span class="choice-icon">🤖</span>
+            <strong>{{ 'onboarding.ai_option_title' | translate }}</strong>
+            <span>{{ 'onboarding.ai_option_desc' | translate }}</span>
+          </button>
+          <button class="choice-card" (click)="goManual()">
+            <span class="choice-icon">🛠</span>
+            <strong>{{ 'onboarding.manual_option_title' | translate }}</strong>
+            <span>{{ 'onboarding.manual_option_desc' | translate }}</span>
+          </button>
+        </div>
+
+        <button class="skip-link" (click)="skip()">{{ 'onboarding.skip' | translate }}</button>
+      </div>
+    }
+
+    <!-- ── AI: Description ─────────────────────────────────── -->
+    @if (step() === 'ai-describe') {
+      <div class="step">
+        <div class="step-icon">🤖</div>
+        <h2>{{ 'onboarding.ai_describe_title' | translate }}</h2>
+        <p class="subtitle">{{ 'onboarding.ai_describe_subtitle' | translate }}</p>
+
+        <textarea
+          [ngModel]="aiDescription()"
+          (ngModelChange)="aiDescription.set($event)"
+          [placeholder]="'onboarding.ai_placeholder' | translate"
+          rows="4"
+        ></textarea>
+
+        @if (aiError()) {
+          <p class="err">{{ aiError() }}</p>
+        }
+
+        <div class="step-actions">
+          <button class="btn-ghost" (click)="backToWelcome()">{{ 'onboarding.back' | translate }}</button>
+          <button
+            class="btn-ai"
+            (click)="infer()"
+            [disabled]="aiLoading() || !aiDescription().trim()"
+          >
+            {{ aiLoading() ? ('onboarding.generating' | translate) : ('onboarding.generate' | translate) }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- ── AI: Preview ─────────────────────────────────────── -->
+    @if (step() === 'ai-preview') {
+      <div class="step">
+        <div class="step-icon">✅</div>
+        <h2>{{ 'onboarding.preview_check' | translate }} {{ aiPreview()!.display_name }}</h2>
+        <p class="subtitle">{{ 'onboarding.preview_subtitle2' | translate }}</p>
+
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="entity-label">{{ aiPreview()!.display_name }}</span>
+            <code class="slug-badge">{{ aiPreview()!.slug }}</code>
+          </div>
+          <ul class="field-list">
+            @for (f of aiPreview()!.schema_definition; track f.name) {
+              <li>
+                <code class="fname">{{ f.name }}</code>
+                <span class="type-badge">{{ f.type }}</span>
+                @if (f.required) { <span class="req-badge">{{ 'onboarding.required_badge' | translate }}</span> }
+                @if (f.type === 'select' && f.options?.length) {
+                  <span class="opts-hint">{{ f.options!.join(', ') }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+
+        @if (aiError()) {
+          <p class="err">{{ aiError() }}</p>
+        }
+
+        <div class="step-actions">
+          <button class="btn-ghost" (click)="retryDescription()">{{ 'onboarding.retry' | translate }}</button>
+          <button class="btn-primary" (click)="createEntity()" [disabled]="creating()">
+            {{ creating() ? ('onboarding.creating' | translate) : ('onboarding.create' | translate) }}
+          </button>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

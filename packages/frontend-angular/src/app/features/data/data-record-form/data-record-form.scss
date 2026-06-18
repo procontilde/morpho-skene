@@ -1,0 +1,223 @@
+.page { padding: 1.5rem 2rem; }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  h2 { margin: 0; font-size: 1.25rem; flex: 1; }
+}
+
+.entity-label {
+  font-size: .875rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: .2rem .6rem;
+  border-radius: 4px;
+}
+
+.state-msg {
+  color: #6b7280;
+  &.error { color: #b91c1c; }
+}
+
+.form-card {
+  max-width: 36rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.skeleton-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.btn-ghost {
+  color: #374151;
+  padding: .45rem .9rem;
+  border-radius: 5px;
+  text-decoration: none;
+  font-size: .875rem;
+  border: 1px solid #d1d5db;
+  &:hover { background: #f9fafb; }
+}
+
+/* ── Pivot relationships ─────────────────────────────────── */
+.pivot-section {
+  max-width: 36rem;
+  margin-top: 1.5rem;
+}
+
+.pivot-section-title {
+  font-size: 1rem;
+  color: #374151;
+  margin: 0 0 .75rem;
+}
+
+.pivot-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.pivot-card-title {
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #6b7280;
+  margin: 0 0 .75rem;
+}
+
+.pivot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .3rem 0;
+  border-bottom: 1px solid #f3f4f6;
+
+  &:last-child { border-bottom: none; }
+}
+
+.pivot-label { font-size: .875rem; color: #374151; }
+
+.pivot-detach {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #9ca3af;
+  font-size: 1rem;
+  padding: 0 .25rem;
+  line-height: 1;
+
+  &:hover { color: #b91c1c; }
+}
+
+.pivot-empty {
+  font-size: .8125rem;
+  color: #9ca3af;
+  margin: 0 0 .5rem;
+}
+
+.pivot-add {
+  display: flex;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.pivot-select {
+  flex: 1;
+  padding: .4rem .6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  font-size: .875rem;
+  color: #374151;
+  background: #fff;
+}
+
+.btn-attach {
+  padding: .4rem .9rem;
+  background: var(--primary, #3b82f6);
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  font-size: .875rem;
+  cursor: pointer;
+
+  &:disabled { opacity: .4; cursor: not-allowed; }
+  &:hover:not(:disabled) { opacity: .9; }
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .page { padding: 1rem; }
+
+  .page-header { flex-wrap: wrap; gap: .5rem; }
+
+  .form-card {
+    max-width: 100%;
+    padding: 1rem;
+  }
+}
+
+/* ── Syllabic key modal ─────────────────────────────────── */
+.clave-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.clave-modal {
+  background: #fff;
+  border-radius: 0.875rem;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+
+  &__title { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 700; color: #111827; }
+  &__hint  { margin: 0 0 1rem; font-size: 0.875rem; color: #6b7280; }
+  &__loading { text-align: center; color: #9ca3af; font-size: 1.5rem; margin: 1rem 0; }
+
+  &__actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
+}
+
+.clave-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.625rem;
+}
+
+.clave-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 0.625rem;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+
+  &:hover {
+    border-color: var(--primary, #4f46e5);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    transform: translateY(-1px);
+  }
+
+  &__code {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #111827;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  &__tag { font-size: 0.75rem; color: var(--primary, #4f46e5); font-weight: 600; }
+
+  &--family {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 0.875rem;
+    border-color: color-mix(in srgb, var(--primary, #4f46e5) 40%, #e5e7eb);
+    background: color-mix(in srgb, var(--primary, #4f46e5) 6%, #fff);
+  }
+}

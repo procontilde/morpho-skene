@@ -1,0 +1,171 @@
+<div class="page">
+  <div class="page-header">
+    <h2>{{ isEdit ? ('entity.title_edit' | translate) : ('entity.title_new' | translate) }}</h2>
+    <a routerLink="/dashboard/entities" class="btn-ghost">{{ 'entity.back' | translate }}</a>
+  </div>
+
+  <div class="layout">
+    <!-- ─── Left: Builder ─────────────────────────────── -->
+    <div class="builder">
+
+      <!-- Basic Info -->
+      <section class="card">
+        <h3>{{ 'entity.basic_info' | translate }}</h3>
+        <label>
+          {{ 'entity.display_name_label' | translate }}
+          <input data-testid="input-display-name" type="text" [ngModel]="displayName()" (ngModelChange)="displayName.set($event)" [placeholder]="'entity.display_name_placeholder' | translate" />
+          @if (serverErrors()['display_name']) {
+            <span class="err">{{ serverErrors()['display_name'][0] }}</span>
+          }
+        </label>
+        <label>
+          {{ 'entity.slug_label' | translate }}
+          <input data-testid="input-slug" type="text" [ngModel]="slug()" (ngModelChange)="slug.set($event)" [placeholder]="'entity.slug_placeholder' | translate" [disabled]="isEdit" />
+          @if (serverErrors()['slug']) {
+            <span class="err">{{ serverErrors()['slug'][0] }}</span>
+          }
+        </label>
+      </section>
+
+      <!-- Schema Fields -->
+      <section class="card">
+        <div class="section-header">
+          <h3>{{ 'entity.schema_section' | translate }}</h3>
+          <button type="button" class="btn-primary" (click)="addField()">{{ 'entity.add_field' | translate }}</button>
+        </div>
+
+        @if (fields().length === 0) {
+          <p class="empty-fields">{{ 'entity.no_fields' | translate }}</p>
+        }
+
+        @for (field of fields(); track $index; let i = $index) {
+          <div class="field-row">
+            <div class="field-row-controls">
+              <div class="row-top">
+                <input
+                  class="field-name"
+                  type="text"
+                  [placeholder]="'entity.field_name_placeholder' | translate"
+                  [ngModel]="field.name"
+                  (ngModelChange)="onFieldChange(i, 'name', $event)"
+                />
+                <div class="type-select-wrap">
+                  <select [ngModel]="field.type" (ngModelChange)="onFieldChange(i, 'type', $event)">
+                    @for (t of fieldTypes; track t) {
+                      <option [value]="t">{{ fieldTypeLabels[t] }}</option>
+                    }
+                  </select>
+                  @if (field.typeAutoSuggested) {
+                    <span class="auto-badge" [title]="'entity.ai_hint' | translate">auto</span>
+                  }
+                </div>
+                <label class="required-toggle">
+                  <input type="checkbox" [ngModel]="field.required" (ngModelChange)="onFieldChange(i, 'required', $event)" />
+                  {{ 'entity.required_toggle' | translate }}
+                </label>
+              </div>
+
+              @if (field.type === 'select') {
+                <input
+                  class="options-input"
+                  type="text"
+                  [placeholder]="'entity.options_placeholder' | translate"
+                  [ngModel]="field.optionsRaw"
+                  (ngModelChange)="onOptionsChange(i, $event)"
+                />
+              }
+            </div>
+
+            <div class="field-row-actions">
+              <button type="button" class="icon-btn" (click)="moveUp(i)" [title]="'entity.move_up' | translate" [disabled]="i === 0">↑</button>
+              <button type="button" class="icon-btn" (click)="moveDown(i)" [title]="'entity.move_down' | translate" [disabled]="i === fields().length - 1">↓</button>
+              <button type="button" class="icon-btn danger" (click)="removeField(i)" [title]="'entity.remove_field' | translate">×</button>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- AI Inference -->
+      <section class="card ai-card">
+        <h3>✦ {{ 'entity.ai_section' | translate }}</h3>
+        <p class="ai-hint">{{ 'entity.ai_hint' | translate }}</p>
+        <textarea
+          [ngModel]="aiDescription()"
+          (ngModelChange)="aiDescription.set($event)"
+          [placeholder]="'entity.ai_placeholder' | translate"
+          rows="3"
+        ></textarea>
+        <button type="button" class="btn-ai" (click)="inferWithAI()" [disabled]="aiLoading() || !aiDescription().trim()">
+          {{ aiLoading() ? ('entity.ai_inferring' | translate) : ('entity.ai_infer' | translate) }}
+        </button>
+
+        @if (aiError()) {
+          <p class="err">{{ aiError() }}</p>
+        }
+
+        @if (aiPreview()) {
+          <div class="ai-preview">
+            <div class="ai-preview-header">
+              <strong>Preview: {{ aiPreview()!.display_name }}</strong>
+              <code>{{ aiPreview()!.slug }}</code>
+            </div>
+            <ul>
+              @for (f of aiPreview()!.schema_definition; track f.name) {
+                <li><code>{{ f.name }}</code> <span class="type-badge">{{ f.type }}</span> @if (f.required) { <span class="req-badge">{{ 'entity.required_toggle' | translate }}</span> }</li>
+              }
+            </ul>
+            <div class="ai-actions">
+              <button type="button" class="btn-primary" (click)="applyAISchema()">{{ 'entity.ai_apply' | translate }}</button>
+              <button type="button" class="btn-ghost" (click)="aiPreview.set(null)">{{ 'entity.ai_discard' | translate }}</button>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Save -->
+      <div class="form-actions">
+        @if (serverErrors()['schema_definition']) {
+          <p class="err">{{ serverErrors()['schema_definition'][0] }}</p>
+        }
+        <button data-testid="btn-save-entity" type="button" class="btn-primary" (click)="save()" [disabled]="saving()">
+          {{ saving() ? ('common.saving' | translate) : (isEdit ? ('entity.save_changes' | translate) : ('entity.create_entity' | translate)) }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ─── Right: Live Preview ───────────────────────── -->
+    <div class="preview-panel">
+      <h3>{{ 'entity.live_preview' | translate }}</h3>
+      <p class="preview-subtitle">{{ displayName() || ('entity.col_name' | translate) }}</p>
+
+      <div class="preview-form">
+        @if (previewFields().length === 0) {
+          <p class="empty-fields">{{ 'entity.preview_no_fields' | translate }}</p>
+        }
+        @for (field of previewFields(); track $index) {
+          <label class="preview-field">
+            <span class="preview-label">
+              {{ field.name || 'field' }}
+              @if (field.required) { <span class="req-badge">*</span> }
+            </span>
+
+            @switch (field.type) {
+              @case ('boolean') { <input type="checkbox" disabled /> }
+              @case ('date') { <input type="date" disabled /> }
+              @case ('integer') { <input type="number" step="1" disabled placeholder="0" /> }
+              @case ('decimal') { <input type="number" step="0.01" disabled placeholder="0.00" /> }
+              @case ('email') { <input type="email" disabled placeholder="user@example.com" /> }
+              @case ('select') {
+                <select disabled>
+                  @for (opt of field.options; track opt) { <option>{{ opt }}</option> }
+                </select>
+              }
+              @case ('longtext') { <textarea rows="2" disabled></textarea> }
+              @default { <input type="text" disabled [placeholder]="field.name" /> }
+            }
+          </label>
+        }
+      </div>
+    </div>
+  </div>
+</div>

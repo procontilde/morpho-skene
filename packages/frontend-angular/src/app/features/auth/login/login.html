@@ -1,0 +1,36 @@
+<div class="login-wrap">
+  <form class="login-card" (ngSubmit)="submit()">
+    <h1>MorphoSkene</h1>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    @if (showWorkspace) {
+      <label>
+        {{ 'auth.workspace' | translate }}
+        <input type="text" name="workspace" autocapitalize="none" autocomplete="off"
+               [ngModel]="workspace()" (ngModelChange)="workspace.set($event)"
+               [placeholder]="'auth.workspace_hint' | translate" required />
+      </label>
+    }
+
+    <label>
+      {{ 'auth.email' | translate }}
+      <input type="email" name="email" [ngModel]="email()" (ngModelChange)="email.set($event)" required />
+    </label>
+
+    <label>
+      {{ 'auth.password' | translate }}
+      <input type="password" name="password" [ngModel]="password()" (ngModelChange)="password.set($event)" required />
+    </label>
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? ('auth.logging_in' | translate) : ('auth.login' | translate) }}
+    </button>
+
+    <p class="register-link">
+      {{ 'auth.no_account' | translate }} <a routerLink="/register">{{ 'auth.sign_up' | translate }}</a>
+    </p>
+  </form>
+</div>

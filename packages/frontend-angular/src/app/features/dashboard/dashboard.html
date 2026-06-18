@@ -1,0 +1,187 @@
+<div class="shell" [class.menu-open]="menuOpen()" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- Mobile topbar -->
+  <header class="topbar">
+    <button class="hamburger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="topbar-brand">{{ slug }}</span>
+    <app-notification-bell class="topbar-bell" />
+  </header>
+
+  <div class="overlay" (click)="closeMenu()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <!-- Brand + collapse toggle -->
+    <div class="sidebar-brand">
+      <span class="brand-text">{{ slug }}</span>
+      @if (!sidebarCollapsed()) {
+        <app-notification-bell class="sidebar-bell" />
+      }
+      <button class="collapse-btn" (click)="toggleSidebar()" [title]="sidebarCollapsed() ? 'Expand' : 'Collapse'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          @if (sidebarCollapsed()) {
+            <polyline points="9 18 15 12 9 6"/>
+          } @else {
+            <polyline points="15 18 9 12 15 6"/>
+          }
+        </svg>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+      <!-- Entities section -->
+      <div class="nav-section">
+        <div class="nav-section-label">{{ 'nav.entities' | translate }}</div>
+
+        <!-- All entities list link -->
+        <a routerLink="/dashboard/entities" routerLinkActive="active"
+           [routerLinkActiveOptions]="{exact: true}"
+           class="nav-item" (click)="closeMenu()"
+           [title]="'nav.entities' | translate">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+          <span class="nav-label">{{ 'nav.entities' | translate }}</span>
+        </a>
+
+        <!-- Entity tree -->
+        @for (entity of entities(); track entity.slug) {
+          <div class="tree-group">
+            <button class="tree-parent"
+                    (click)="toggleEntity(entity.slug)"
+                    [class.open]="isEntityExpanded(entity.slug)"
+                    [title]="entity.display_name">
+              <svg class="tree-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h16M4 10h16M4 14h10"/>
+              </svg>
+              <span class="nav-label">{{ entity.display_name }}</span>
+            </button>
+
+            @if (isEntityExpanded(entity.slug)) {
+              <div class="tree-children">
+                <a [routerLink]="['/dashboard/entities', entity.slug, 'data']"
+                   routerLinkActive="active"
+                   class="nav-item tree-child" (click)="closeMenu()"
+                   [title]="'nav.records' | translate">
+                  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                  </svg>
+                  <span class="nav-label">{{ 'nav.records' | translate }}</span>
+                </a>
+                @if (canWrite()) {
+                  <a [routerLink]="['/dashboard/entities', entity.slug, 'data', 'new']"
+                     routerLinkActive="active"
+                     class="nav-item tree-child" (click)="closeMenu()"
+                     [title]="'nav.new_record' | translate">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+                    </svg>
+                    <span class="nav-label">{{ 'nav.new_record' | translate }}</span>
+                  </a>
+                }
+                @if (isAdmin()) {
+                  <a [routerLink]="['/dashboard/entities', entity.slug, 'edit']"
+                     routerLinkActive="active"
+                     class="nav-item tree-child" (click)="closeMenu()"
+                     [title]="'nav.edit_schema' | translate">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    <span class="nav-label">{{ 'nav.edit_schema' | translate }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (isAdmin()) {
+          <!-- AI Wizard shortcut -->
+          <a routerLink="/dashboard/entities/ai-wizard" routerLinkActive="active"
+             class="nav-item nav-item-ai" (click)="closeMenu()"
+             [title]="'nav.ai_wizard' | translate">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span class="nav-label">{{ 'nav.ai_wizard' | translate }}</span>
+          </a>
+
+          <!-- New entity shortcut -->
+          <a routerLink="/dashboard/entities/new" routerLinkActive="active"
+             class="nav-item nav-item-add" (click)="closeMenu()"
+             [title]="'nav.new_entity' | translate">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>
+            </svg>
+            <span class="nav-label">{{ 'nav.new_entity' | translate }}</span>
+          </a>
+        }
+      </div>
+
+      <!-- Bottom links -->
+      <div class="nav-section nav-section-bottom">
+        @if (isAdmin()) {
+        <a routerLink="/dashboard/settings" routerLinkActive="active"
+           class="nav-item" (click)="closeMenu()"
+           [title]="'nav.settings' | translate">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          <span class="nav-label">{{ 'nav.settings' | translate }}</span>
+        </a>
+        }
+
+        @if (isAdmin()) {
+          <a routerLink="/dashboard/team" routerLinkActive="active"
+             class="nav-item" (click)="closeMenu()"
+             [title]="'nav.team' | translate">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+            <span class="nav-label">{{ 'nav.team' | translate }}</span>
+          </a>
+        }
+
+        @if (isSuperAdmin()) {
+          <a routerLink="/dashboard/admin/workspaces" routerLinkActive="active"
+             class="nav-item nav-item-admin" (click)="closeMenu()"
+             [title]="'nav.admin' | translate">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span class="nav-label">{{ 'nav.admin' | translate }}</span>
+          </a>
+        }
+      </div>
+    </nav>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <app-language-selector />
+      <button class="btn-logout" (click)="logout()">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+        </svg>
+        <span class="nav-label">{{ 'nav.logout' | translate }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+
+</div>
+
+<app-voice-chat />

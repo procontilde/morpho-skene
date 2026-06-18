@@ -1,0 +1,167 @@
+<div class="wizard">
+
+  <!-- Header -->
+  <header class="wizard__header">
+    <h1 class="wizard__title">{{ 'agent.title' | translate }}</h1>
+    <div class="wizard__steps">
+      <span class="step" [class.step--active]="phase() === 'chatting'">
+        <span class="step-num">1</span>{{ 'agent.step_chat' | translate }}
+      </span>
+      <span class="step-arrow">›</span>
+      <span class="step" [class.step--active]="phase() === 'reviewing'">
+        <span class="step-num">2</span>{{ 'agent.step_review' | translate }}
+      </span>
+      <span class="step-arrow">›</span>
+      <span class="step" [class.step--active]="phase() === 'applying' || phase() === 'done'">
+        <span class="step-num">3</span>{{ 'agent.step_create' | translate }}
+      </span>
+    </div>
+  </header>
+
+  <!-- ── PHASE: chatting / reviewing ─────────────────────────── -->
+  @if (phase() === 'chatting' || phase() === 'reviewing') {
+    <div class="wizard__body" [class.wizard__body--split]="phase() === 'reviewing'">
+
+      <!-- Chat column -->
+      <div class="chat">
+        <div class="chat__messages">
+          @if (!messages().length) {
+            <div class="chat__empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <p>{{ 'agent.empty_hint' | translate }}</p>
+            </div>
+          }
+
+          @for (msg of messages(); track $index) {
+            <div class="message" [class.message--user]="msg.role === 'user'" [class.message--assistant]="msg.role === 'assistant'">
+              <div class="message__bubble">{{ msg.content }}</div>
+            </div>
+          }
+
+          @if (isLoading()) {
+            <div class="message message--assistant">
+              <div class="message__bubble message__bubble--loading">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+            </div>
+          }
+
+          <div #bottom></div>
+        </div>
+
+        @if (phase() === 'chatting') {
+          <div class="chat__input">
+            <textarea
+              class="chat__textarea"
+              rows="2"
+              [placeholder]="'agent.placeholder' | translate"
+              [value]="inputText()"
+              (input)="inputText.set($any($event.target).value)"
+              (keydown)="onKeydown($event)"
+              [disabled]="isLoading()"
+            ></textarea>
+            <button
+              class="btn-send"
+              (click)="send()"
+              [disabled]="!canSend()"
+              [attr.aria-label]="'agent.send' | translate"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22,2 15,22 11,13 2,9"/>
+              </svg>
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Schema preview column (reviewing phase) -->
+      @if (phase() === 'reviewing') {
+        <div class="schema-preview">
+          <h2 class="schema-preview__title">{{ 'agent.schema_title' | translate }}</h2>
+          <p class="schema-preview__count">{{ schema().length }} {{ 'agent.schema_entities' | translate }}</p>
+
+          <div class="entity-list">
+            @for (entity of schema(); track entity.slug) {
+              <div class="entity-card">
+                <div class="entity-card__header">
+                  <span class="entity-card__name">{{ entity.display_name }}</span>
+                  <span class="entity-card__count">{{ fieldCount(entity) }} {{ 'agent.fields' | translate }}</span>
+                </div>
+                <div class="entity-card__fields">
+                  @for (field of entity.schema_definition.slice(0, 5); track field.name) {
+                    <span class="field-chip">{{ field.name }}</span>
+                  }
+                  @if (entity.schema_definition.length > 5) {
+                    <span class="field-chip field-chip--more">+{{ entity.schema_definition.length - 5 }}</span>
+                  }
+                </div>
+                @if (entity.relationships.length) {
+                  <div class="entity-card__rels">
+                    @for (rel of entity.relationships; track rel.target) {
+                      <span class="rel-badge rel-badge--{{ rel.type }}">
+                        {{ rel.type }} → {{ rel.target }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="schema-preview__actions">
+            <button class="btn btn--primary" (click)="confirmSchema()">
+              {{ 'agent.confirm' | translate }}
+            </button>
+            <button class="btn btn--ghost" (click)="backToChat()">
+              {{ 'agent.modify' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ── PHASE: applying ─────────────────────────────────────── -->
+  @if (phase() === 'applying') {
+    <div class="wizard__body wizard__body--centered">
+      <div class="applying">
+        <div class="applying__spinner"></div>
+        <p class="applying__label">{{ 'agent.applying' | translate }}</p>
+        <div class="applying__progress">
+          <div
+            class="applying__bar"
+            [style.width.%]="progress().total ? (progress().current / progress().total) * 100 : 0"
+          ></div>
+        </div>
+        <p class="applying__counts">{{ progress().current }} / {{ progress().total }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- ── PHASE: done ─────────────────────────────────────────── -->
+  @if (phase() === 'done') {
+    <div class="wizard__body wizard__body--centered">
+      <div class="done">
+        <div class="done__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2 class="done__title">{{ 'agent.done_title' | translate }}</h2>
+        <p class="done__sub">
+          {{ schema().length }} {{ 'agent.schema_entities' | translate }} {{ 'agent.done_created' | translate }}
+        </p>
+        @if (applyErrors().length) {
+          <p class="done__errors">⚠ {{ 'agent.error_create' | translate }}: {{ applyErrors().join(', ') }}</p>
+        }
+        <button class="btn btn--primary" (click)="goToEntities()">
+          {{ 'agent.view_entities' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+
+</div>

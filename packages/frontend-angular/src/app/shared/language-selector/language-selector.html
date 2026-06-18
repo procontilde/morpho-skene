@@ -1,0 +1,27 @@
+<div class="lang-selector" [class.open]="open()">
+  <button #trigger class="lang-trigger" (click)="toggle()" type="button" [attr.aria-expanded]="open()">
+    <span class="lang-icon">🌐</span>
+    <span class="lang-current">{{ current?.nativeName ?? 'EN' }}</span>
+    <span class="lang-arrow">▾</span>
+  </button>
+
+  @if (open()) {
+    <div class="lang-backdrop" (click)="close()"></div>
+    <div class="lang-dropdown" role="listbox"
+         [style.bottom]="dropdownPos().bottom"
+         [style.left]="dropdownPos().left">
+      @for (language of languages; track language.code) {
+        <button
+          class="lang-option"
+          [class.selected]="language.code === current?.code"
+          (click)="select(language.code)"
+          type="button"
+          role="option"
+        >
+          <span class="lang-native">{{ language.nativeName }}</span>
+          <span class="lang-en">{{ language.name }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,102 @@
+.page {
+  padding: 1.5rem 2rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+
+  h2 { margin: 0; font-size: 1.25rem; }
+}
+
+.state-msg {
+  color: #6b7280;
+  &.error { color: #b91c1c; }
+}
+
+.table-wrap { overflow-x: auto; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+
+  th, td {
+    text-align: left;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  th { font-weight: 600; background: #f9fafb; }
+}
+
+.row-disabled td { opacity: .55; }
+
+.cell-clinic {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+
+.clinic-name { font-weight: 500; }
+
+.clinic-slug {
+  background: #f3f4f6;
+  padding: .1rem .35rem;
+  border-radius: 3px;
+  font-size: .75rem;
+  color: #6b7280;
+  width: fit-content;
+}
+
+.badge {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 12px;
+  font-size: .75rem;
+  font-weight: 600;
+
+  &.badge-active   { background: #d1fae5; color: #065f46; }
+  &.badge-disabled { background: #fee2e2; color: #991b1b; }
+}
+
+.cell-actions { display: flex; gap: .5rem; }
+
+.btn-sm {
+  padding: .3rem .65rem;
+  border-radius: 4px;
+  font-size: .8rem;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  cursor: pointer;
+  color: #374151;
+
+  &:disabled { opacity: .5; cursor: not-allowed; }
+  &:hover:not(:disabled) { background: #f3f4f6; }
+
+  &.danger {
+    border-color: #fca5a5;
+    color: #b91c1c;
+    &:hover:not(:disabled) { background: #fee2e2; }
+  }
+
+  &.success {
+    border-color: #6ee7b7;
+    color: #065f46;
+    &:hover:not(:disabled) { background: #d1fae5; }
+  }
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .page { padding: 1rem; }
+
+  .table {
+    font-size: .8rem;
+    th, td { padding: .5rem .6rem; }
+  }
+
+  .cell-actions { flex-direction: column; gap: .25rem; }
+}

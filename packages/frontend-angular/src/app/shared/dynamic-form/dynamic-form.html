@@ -1,0 +1,100 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="dynamic-form">
+  @if (schema.length === 0) {
+    <p class="empty-msg">{{ 'form.no_fields' | translate }}</p>
+  }
+
+  @for (field of schema; track field.name) {
+    <div class="field-group" [class.has-error]="fieldError(field.name)">
+      <div class="field-label">
+        <span class="field-name">{{ fieldLabel(field.name) }}</span>
+        <span class="type-badge" [title]="fieldTypeLabel(field.type)">{{ fieldTypeIcon(field.type) }}</span>
+        @if (field.required) { <span class="req">*</span> }
+      </div>
+
+      @if (isRelationField(field)) {
+        <div class="relation-list">
+          @if (relatedRecordsFor(field.name).length === 0) {
+            <p class="relation-empty">{{ 'form.no_records_available' | translate }}</p>
+          } @else {
+            @for (record of relatedRecordsFor(field.name); track record.id) {
+              <label class="relation-row">
+                <input
+                  type="checkbox"
+                  [checked]="isRelationSelected(field.name, record.id)"
+                  (change)="toggleRelation(field.name, record.id)"
+                />
+                <span class="relation-label">#{{ record.id }}</span>
+              </label>
+            }
+          }
+        </div>
+      } @else {
+        @switch (field.type) {
+          @case ('boolean') {
+            <label class="toggle-wrap">
+              <input type="checkbox" [formControlName]="field.name" class="toggle-input" />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">{{ form.get(field.name)?.value ? ('common.yes' | translate) : ('common.no' | translate) }}</span>
+            </label>
+          }
+          @case ('date') {
+            <input type="date" [formControlName]="field.name" class="input" />
+          }
+          @case ('integer') {
+            <input type="number" step="1" [formControlName]="field.name" class="input" />
+          }
+          @case ('decimal') {
+            <input type="number" step="0.01" [formControlName]="field.name" class="input" />
+          }
+          @case ('email') {
+            <input type="email" [formControlName]="field.name" class="input" />
+          }
+          @case ('select') {
+            <select [formControlName]="field.name" class="input">
+              <option value="">{{ 'form.select_placeholder' | translate }}</option>
+              @for (opt of field.options; track opt) {
+                <option [value]="opt">{{ opt }}</option>
+              }
+            </select>
+          }
+          @case ('longtext') {
+            <textarea [formControlName]="field.name" rows="3" class="input"></textarea>
+          }
+          @case ('clave') {
+            <div class="clave-picker">
+              @if (claveOptions(field).length > 0) {
+                <div class="clave-chips">
+                  @for (opt of claveOptions(field); track opt) {
+                    <button
+                      type="button"
+                      class="clave-chip"
+                      [class.active]="form.get(field.name)?.value === opt"
+                      (click)="selectClave(field.name, opt)"
+                    >{{ opt }}</button>
+                  }
+                </div>
+              } @else {
+                <p class="clave-hint">Rellena el nombre para ver opciones</p>
+              }
+              <input type="text" [formControlName]="field.name" class="input clave-manual" placeholder="O escribe manualmente" />
+            </div>
+          }
+          @default {
+            <input type="text" [formControlName]="field.name" class="input" />
+          }
+        }
+      }
+
+      @if (fieldError(field.name)) {
+        <span class="err">{{ fieldError(field.name) }}</span>
+      }
+    </div>
+  }
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary" [disabled]="saving">
+      {{ saving ? ('form.saving' | translate) : ('form.save' | translate) }}
+    </button>
+    <button type="button" class="btn-ghost" (click)="cancelled.emit()">{{ 'form.cancel' | translate }}</button>
+  </div>
+</form>

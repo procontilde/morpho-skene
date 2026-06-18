@@ -1,0 +1,111 @@
+<div class="page">
+  <div class="page-header">
+    <h2>{{ isEdit ? ('data.title_edit' | translate) : ('data.title_new' | translate) }}</h2>
+    @if (entity()) {
+      <span class="entity-label">{{ entity()!.display_name }}</span>
+    }
+    <a [routerLink]="['/dashboard/entities', entitySlug, 'data']" class="btn-ghost">{{ 'data.back' | translate }}</a>
+  </div>
+
+  @if (loadError()) {
+    <p class="state-msg error">{{ loadError() }}</p>
+  } @else if (!entity()) {
+    <div class="form-card">
+      <div class="skeleton-form">
+        @for (i of [1,2,3]; track i) {
+          <div class="skeleton-field">
+            <span class="skeleton" style="width:7rem;height:.875rem;"></span>
+            <span class="skeleton" style="width:100%;height:2.25rem;border-radius:5px;"></span>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="form-card">
+      <app-dynamic-form
+        [schema]="entity()!.schema_definition"
+        [initialData]="initialData()"
+        [saving]="saving()"
+        [serverErrors]="serverErrors()"
+        [relatedRecords]="relatedRecords()"
+        (submitted)="onSubmit($event)"
+        (cancelled)="onCancel()"
+      />
+    </div>
+
+    @if (isEdit && pivotRelationships().length > 0) {
+      <div class="pivot-section">
+        <h3 class="pivot-section-title">{{ 'data.relations_title' | translate }}</h3>
+        @for (rel of pivotRelationships(); track rel.target) {
+          <div class="pivot-card">
+            <h4 class="pivot-card-title">{{ rel.target }}</h4>
+
+            <div class="pivot-attached">
+              @for (record of (pivotAttached()[rel.target] ?? []); track record.id) {
+                <div class="pivot-row">
+                  <span class="pivot-label">{{ getRecordLabel(record) }}</span>
+                  <button class="pivot-detach" (click)="doDetach(rel.target, record.id)" type="button">×</button>
+                </div>
+              } @empty {
+                <p class="pivot-empty">{{ 'data.no_linked' | translate }}</p>
+              }
+            </div>
+
+            <div class="pivot-add">
+              <select class="pivot-select"
+                      [value]="pivotSelected()[rel.target] ?? ''"
+                      (change)="onPivotSelectChange(rel.target, $event)">
+                <option value="">{{ 'common.select_placeholder' | translate }}</option>
+                @for (r of (pivotAvailable()[rel.target] ?? []); track r.id) {
+                  <option [value]="r.id">{{ getRecordLabel(r) }}</option>
+                }
+              </select>
+              <button class="btn-attach"
+                      (click)="doAttach(rel.target)"
+                      type="button"
+                      [disabled]="!pivotSelected()[rel.target]">
+                {{ 'data.link' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (isEdit && recordIdStr) {
+      <app-chat-panel [entitySlug]="entitySlug" [recordId]="recordIdStr" />
+    }
+  }
+</div>
+
+@if (claveModalOpen()) {
+  <div class="clave-overlay" (click)="cancelClave()">
+    <div class="clave-modal" (click)="$event.stopPropagation()">
+      <h3 class="clave-modal__title">{{ 'data.clave_modal_title' | translate }}</h3>
+      <p class="clave-modal__hint">{{ 'data.clave_modal_hint' | translate }}</p>
+
+      @if (familyClave()) {
+        <button type="button" class="clave-option clave-option--family" (click)="chooseClave(familyClave()!)">
+          <span class="clave-option__code">{{ familyClave() }}</span>
+          <span class="clave-option__tag">{{ 'data.clave_family' | translate }}</span>
+        </button>
+      }
+
+      @if (claveOptionList().length) {
+        <div class="clave-grid">
+          @for (opt of claveOptionList(); track opt) {
+            <button type="button" class="clave-option" (click)="chooseClave(opt)">
+              <span class="clave-option__code">{{ opt }}</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="clave-modal__loading">…</p>
+      }
+
+      <div class="clave-modal__actions">
+        <button type="button" class="btn-ghost" (click)="cancelClave()">{{ 'common.cancel' | translate }}</button>
+      </div>
+    </div>
+  </div>
+}

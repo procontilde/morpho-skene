@@ -1,0 +1,62 @@
+<div class="team-wrap">
+  <header class="team-header">
+    <h1>{{ 'team.title' | translate }}</h1>
+    <p class="team-subtitle">{{ 'team.subtitle' | translate }}</p>
+  </header>
+
+  <form class="invite-form" (ngSubmit)="invite()">
+    @if (fieldError('general')) {
+      <p class="error">{{ fieldError('general') }}</p>
+    }
+
+    <div class="invite-row">
+      <label class="invite-email">
+        {{ 'team.email' | translate }}
+        <input type="email" name="email" [ngModel]="email()" (ngModelChange)="email.set($event)"
+               required autocomplete="off" placeholder="staff@clinic.com" />
+        @if (fieldError('email')) {
+          <span class="field-error">{{ fieldError('email') }}</span>
+        }
+      </label>
+
+      <label class="invite-role">
+        {{ 'team.role' | translate }}
+        <select name="role" [ngModel]="role()" (ngModelChange)="role.set($event)">
+          <option value="user">{{ 'team.role_user' | translate }}</option>
+          <option value="admin">{{ 'team.role_admin' | translate }}</option>
+        </select>
+      </label>
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? ('team.inviting' | translate) : ('team.invite' | translate) }}
+      </button>
+    </div>
+  </form>
+
+  <section class="invite-list">
+    <h2>{{ 'team.pending' | translate }}</h2>
+
+    @if (invitations().length === 0) {
+      <p class="empty">{{ 'team.empty' | translate }}</p>
+    } @else {
+      <ul>
+        @for (inv of invitations(); track inv.id) {
+          <li class="invite-item">
+            <div class="invite-info">
+              <span class="invite-mail">{{ inv.email }}</span>
+              <span class="invite-badge">{{ inv.role }}</span>
+            </div>
+            <div class="invite-actions">
+              <button type="button" class="btn-copy" (click)="copyLink(inv)">
+                {{ copiedId() === inv.id ? ('team.copied' | translate) : ('team.copy_link' | translate) }}
+              </button>
+              <button type="button" class="btn-revoke" (click)="revoke(inv)">
+                {{ 'team.revoke' | translate }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

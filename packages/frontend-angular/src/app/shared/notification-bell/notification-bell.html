@@ -1,0 +1,50 @@
+<div class="bell-wrap">
+  <button class="bell-btn" (click)="toggle()" [attr.aria-expanded]="open()"
+          [title]="'notifications.title' | translate">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </svg>
+    @if (notify.unreadCount() > 0) {
+      <span class="bell-badge">{{ notify.unreadCount() > 99 ? '99+' : notify.unreadCount() }}</span>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="bell-backdrop" (click)="close()"></div>
+    <div class="bell-panel">
+      <header class="bell-head">
+        <span>{{ 'notifications.title' | translate }}</span>
+        @if (notify.unreadCount() > 0) {
+          <button class="bell-link" (click)="markAllRead()">
+            {{ 'notifications.mark_all_read' | translate }}
+          </button>
+        }
+      </header>
+
+      <div class="bell-list">
+        @if (loading()) {
+          <div class="bell-empty">…</div>
+        } @else if (notifications().length === 0) {
+          <div class="bell-empty">{{ 'notifications.empty' | translate }}</div>
+        } @else {
+          @for (n of notifications(); track n.id) {
+            <button class="bell-item" [class.unread]="!n.read_at" (click)="markRead(n)">
+              <span class="bell-item-msg">{{ n.data.message }}</span>
+              @if (n.data.when) {
+                <span class="bell-item-when">{{ n.data.when | date:'short' }}</span>
+              }
+            </button>
+          }
+        }
+      </div>
+
+      <footer class="bell-foot">
+        <a routerLink="/dashboard/notifications" (click)="close()">
+          {{ 'notifications.settings' | translate }}
+        </a>
+      </footer>
+    </div>
+  }
+</div>

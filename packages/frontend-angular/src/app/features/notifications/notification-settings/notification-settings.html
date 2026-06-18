@@ -1,0 +1,115 @@
+<section class="ns">
+  <h1>{{ 'notifications.settings' | translate }}</h1>
+
+  <!-- Calendar subscription -->
+  <div class="ns-card">
+    <h2>{{ 'notifications.calendar_title' | translate }}</h2>
+    <p class="ns-hint">{{ 'notifications.calendar_hint' | translate }}</p>
+
+    @if (webcal()) {
+      <div class="ns-webcal">
+        <code>{{ webcal() }}</code>
+        <button class="ns-btn" (click)="copyWebcal()">{{ 'notifications.copy' | translate }}</button>
+        <a class="ns-btn primary" [href]="webcal()">{{ 'notifications.add_to_calendar' | translate }}</a>
+      </div>
+
+      <p class="ns-warn">{{ 'notifications.calendar_secret_warning' | translate }}</p>
+
+      <label class="ns-toggle">
+        <input type="checkbox" [ngModel]="showDetail()" (ngModelChange)="toggleDetail($event)" />
+        <span>{{ 'notifications.calendar_show_detail' | translate }}</span>
+      </label>
+      <p class="ns-hint">{{ 'notifications.calendar_show_detail_hint' | translate }}</p>
+
+      <button class="ns-btn" (click)="rotateCalendar()">
+        {{ 'notifications.calendar_rotate' | translate }}
+      </button>
+    } @else {
+      <button class="ns-btn primary" (click)="subscribeCalendar()">
+        {{ 'notifications.get_calendar_link' | translate }}
+      </button>
+    }
+  </div>
+
+  <!-- Reminder rules -->
+  <div class="ns-card">
+    <h2>{{ 'notifications.rules_title' | translate }}</h2>
+    <p class="ns-hint">{{ 'notifications.rules_hint' | translate }}</p>
+
+    @if (rules().length) {
+      <ul class="ns-rules">
+        @for (r of rules(); track r.id) {
+          <li>
+            <span>
+              <strong>{{ r.entity?.display_name }}</strong>
+              · {{ r.date_field }} · {{ r.lead_minutes / 60 }}h
+            </span>
+            <button class="ns-del" (click)="deleteRule(r.id)">✕</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="ns-empty">{{ 'notifications.no_rules' | translate }}</p>
+    }
+
+    <!-- Add rule -->
+    @if (eligibleEntities().length) {
+      <div class="ns-form">
+        <label>
+          {{ 'notifications.entity' | translate }}
+          <select [ngModel]="entitySlug()" (ngModelChange)="onEntityChange($event)">
+            <option value="">—</option>
+            @for (e of eligibleEntities(); track e.slug) {
+              <option [value]="e.slug">{{ e.display_name }}</option>
+            }
+          </select>
+        </label>
+
+        @if (entitySlug()) {
+          <label>
+            {{ 'notifications.date_field' | translate }}
+            <select [ngModel]="dateField()" (ngModelChange)="dateField.set($event)">
+              @for (f of dateFields(); track f.name) {
+                <option [value]="f.name">{{ f.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            {{ 'notifications.title_field' | translate }}
+            <select [ngModel]="titleField()" (ngModelChange)="titleField.set($event)">
+              <option value="">—</option>
+              @for (f of textFields(); track f.name) {
+                <option [value]="f.name">{{ f.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            {{ 'notifications.assignee_field' | translate }}
+            <select [ngModel]="assigneeField()" (ngModelChange)="assigneeField.set($event)">
+              <option value="">{{ 'notifications.assignee_none' | translate }}</option>
+              @for (f of textFields(); track f.name) {
+                <option [value]="f.name">{{ f.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            {{ 'notifications.lead_hours' | translate }}
+            <input type="number" min="0"
+                   [ngModel]="leadHours()" (ngModelChange)="leadHours.set(+$event)" />
+          </label>
+
+          <button class="ns-btn primary" [disabled]="saving()" (click)="saveRule()">
+            {{ 'notifications.add_rule' | translate }}
+          </button>
+        }
+
+        @if (error()) { <p class="ns-error">{{ error() }}</p> }
+      </div>
+    } @else {
+      <p class="ns-empty">{{ 'notifications.no_date_entities' | translate }}</p>
+    }
+  </div>
+</section>

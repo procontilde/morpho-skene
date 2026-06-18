@@ -1,0 +1,96 @@
+.team-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.team-header {
+  margin-bottom: 1.5rem;
+
+  h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+  .team-subtitle { margin: 0; color: var(--text-muted, #6b7280); font-size: 0.9rem; }
+}
+
+.invite-form {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+
+  .error { color: #dc2626; margin: 0 0 0.75rem; font-size: 0.9rem; }
+}
+
+.invite-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+
+  label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; }
+  .invite-email { flex: 1 1 240px; }
+  .invite-role  { flex: 0 0 140px; }
+
+  input, select {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--border, #d1d5db);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+
+  button {
+    padding: 0.6rem 1.1rem;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary, #4f46e5);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled { opacity: 0.6; cursor: default; }
+  }
+
+  .field-error { color: #dc2626; font-size: 0.78rem; }
+}
+
+.invite-list {
+  h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
+  .empty { color: var(--text-muted, #6b7280); font-size: 0.9rem; }
+
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+}
+
+.invite-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+}
+
+.invite-info { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.invite-mail { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.invite-badge {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary, #4f46e5) 12%, white);
+  color: var(--primary, #4f46e5);
+}
+
+.invite-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+.btn-copy, .btn-revoke {
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  border: 1px solid var(--border, #d1d5db);
+  background: transparent;
+}
+.btn-revoke { color: #dc2626; border-color: #fca5a5; }

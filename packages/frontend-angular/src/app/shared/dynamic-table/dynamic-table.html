@@ -1,0 +1,107 @@
+@if (loading) {
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'table.col_key' | translate }}</th>
+          @for (field of visibleSchema; track field.name) {
+            <th><span class="skeleton" style="width:5rem;height:.875rem;"></span></th>
+          }
+          @if (canWrite) {
+            <th>{{ 'table.col_actions' | translate }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of skeletonRows; track $index) {
+          <tr class="skeleton-row">
+            <td><span class="skeleton" style="width:2rem;height:.875rem;"></span></td>
+            @for (field of schema; track field.name) {
+              <td><span class="skeleton" style="width:6rem;height:.875rem;"></span></td>
+            }
+            @if (canWrite) {
+              <td><span class="skeleton" style="width:4rem;height:1.5rem;border-radius:4px;"></span></td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (records.length === 0) {
+  <div class="empty-state">
+    <p class="empty-msg">{{ 'table.no_records' | translate }}</p>
+    @if (emptyCtaLink && canWrite) {
+      <a [routerLink]="emptyCtaLink" class="btn-primary">{{ emptyCtaLabel }}</a>
+    }
+  </div>
+} @else {
+  <!-- Desktop table -->
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'table.col_key' | translate }}</th>
+          @for (field of visibleSchema; track field.name) {
+            <th>
+              <span class="th-icon" [title]="field.type">{{ fieldTypeIcon(field.type) }}</span>
+              {{ fieldLabel(field.name) }}
+            </th>
+          }
+          @if (canWrite) {
+            <th>{{ 'table.col_actions' | translate }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (record of records; track record.id) {
+          <tr>
+            <td class="clave-col">
+              <span class="clave-badge">{{ record.clave || '—' }}</span>
+            </td>
+            @for (field of visibleSchema; track field.name) {
+              <td class="cell">{{ cellValue(record, field) }}</td>
+            }
+            @if (canWrite) {
+              <td class="actions">
+                <button class="btn-sm" (click)="editRecord.emit(record)">{{ 'table.edit' | translate }}</button>
+                <button class="btn-sm danger" (click)="deleteRecord.emit(record)">{{ 'table.delete' | translate }}</button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="card-list">
+    @for (record of records; track record.id) {
+      <div class="record-card">
+        <div class="card-id"><span class="clave-badge">{{ record.clave || '—' }}</span></div>
+        @for (field of visibleSchema; track field.name) {
+          <div class="card-row">
+            <span class="card-label">
+              <span class="th-icon">{{ fieldTypeIcon(field.type) }}</span>
+              {{ fieldLabel(field.name) }}
+            </span>
+            <span class="card-value">{{ cellValue(record, field) }}</span>
+          </div>
+        }
+        @if (canWrite) {
+          <div class="card-actions">
+            <button class="btn-sm" (click)="editRecord.emit(record)">{{ 'table.edit' | translate }}</button>
+            <button class="btn-sm danger" (click)="deleteRecord.emit(record)">{{ 'table.delete' | translate }}</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (lastPage > 1) {
+    <div class="pagination">
+      <button class="btn-page" (click)="prevPage()" [disabled]="page === 1">{{ 'table.prev' | translate }}</button>
+      <span class="page-info">{{ page }} / {{ lastPage }}</span>
+      <button class="btn-page" (click)="nextPage()" [disabled]="page === lastPage">{{ 'table.next' | translate }}</button>
+    </div>
+  }
+}

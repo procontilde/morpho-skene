@@ -1,0 +1,183 @@
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.empty-msg {
+  color: #6b7280;
+  margin: 0;
+}
+
+.btn-primary {
+  background: var(--primary, #4f46e5);
+  color: #fff;
+  padding: .5rem 1.25rem;
+  border-radius: 5px;
+  text-decoration: none;
+  font-size: .875rem;
+  border: none;
+  cursor: pointer;
+}
+
+.skeleton-row td { padding: .75rem 1rem; }
+
+.th-icon {
+  font-size: .7rem;
+  color: #9ca3af;
+  margin-right: .2rem;
+}
+
+/* ── Desktop table ──────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+
+  th, td {
+    text-align: left;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  th { font-weight: 600; background: #f9fafb; white-space: nowrap; }
+
+  .id-col { color: #9ca3af; font-size: .8rem; width: 3rem; }
+
+  .cell {
+    max-width: 18rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.actions { display: flex; gap: .5rem; }
+
+/* ── Mobile cards (hidden on desktop) ───────────────────── */
+.card-list { display: none; }
+
+/* ── Shared buttons ─────────────────────────────────────── */
+.btn-sm {
+  padding: .3rem .65rem;
+  border-radius: 4px;
+  font-size: .8rem;
+  text-decoration: none;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  cursor: pointer;
+  color: #374151;
+
+  &.danger {
+    border-color: #fca5a5;
+    color: #b91c1c;
+    &:hover { background: #fee2e2; }
+  }
+}
+
+/* ── Pagination ─────────────────────────────────────────── */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  justify-content: flex-end;
+  padding: 0 .5rem;
+}
+
+.page-info { font-size: .875rem; color: #6b7280; }
+
+.btn-page {
+  padding: .35rem .85rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  font-size: .875rem;
+  cursor: pointer;
+  &:disabled { opacity: .4; cursor: not-allowed; }
+  &:not(:disabled):hover { background: #f9fafb; }
+}
+
+/* ── Responsive: mobile card view ───────────────────────── */
+@media (max-width: 640px) {
+  .table-wrap { display: none; }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .record-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .card-id {
+    font-size: .75rem;
+    color: #9ca3af;
+    margin-bottom: .25rem;
+  }
+
+  .card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .5rem;
+    font-size: .875rem;
+    padding: .25rem 0;
+    border-bottom: 1px solid #f3f4f6;
+
+    &:last-of-type { border-bottom: none; }
+  }
+
+  .card-label {
+    color: #6b7280;
+    font-size: .8rem;
+    flex-shrink: 0;
+    max-width: 45%;
+  }
+
+  .card-value {
+    color: #111827;
+    font-size: .875rem;
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: .5rem;
+    margin-top: .25rem;
+    padding-top: .5rem;
+    border-top: 1px solid #f3f4f6;
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+}
+
+.clave-col { width: 5rem; }
+.clave-badge {
+  display: inline-block;
+  padding: .2rem .6rem;
+  background: #ede9fe;
+  color: #5b21b6;
+  border-radius: 6px;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: .9rem;
+  letter-spacing: .08em;
+}
